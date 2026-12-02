@@ -1,10 +1,12 @@
 import SwiftUI
 import UIKit
 import UserMessagingPlatform
+import AppTrackingTransparency
 import GoogleMobileAds
 
 // MARK: - Consent Manager
-// Launch sequence: UMP consent info update -> consent form (if required) -> Mobile Ads SDK start.
+// Launch sequence: UMP consent info update -> consent form (if required)
+// -> ATT prompt (only while the app is active) -> Mobile Ads SDK start.
 // No ad request is made before MobileAds.shared.start has been called.
 
 final class ConsentManager: ObservableObject {
@@ -70,7 +72,29 @@ final class ConsentManager: ObservableObject {
     // MARK: - Private
 
     private func consentFlowFinished() {
-        startMobileAdsIfPossible()
+        requestTrackingAuthorizationIfNeeded { [weak self] in
+            self?.startMobileAdsIfPossible()
+        }
+    }
+
+    /// ATT must be requested while the app is active, otherwise iOS silently skips the prompt.
+    private func requestTrackingAuthorizationIfNeeded(completion: @escaping () -> Void) {
+        guard ATTrackingManager.trackingAuthorizationStatus == .notDetermined else {
+            completion()
+            return
+        }
+        guard UIApplication.shared.applicationState == .active else {
+            waitForActive { [weak self] in
+                self?.requestTrackingAuthorizationIfNeeded(completion: completion)
+            }
+            return
+        }
+        ATTrackingManager.requestTrackingAuthorization { status in
+            DispatchQueue.main.async {
+                print("🔐 ATT status: \(status.rawValue)")
+                completion()
+            }
+        }
     }
 
     private func refreshPrivacyOptionsStatus() {
