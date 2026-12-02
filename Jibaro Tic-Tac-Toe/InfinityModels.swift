@@ -69,10 +69,10 @@ enum AILevel: Int, CaseIterable {
     
     var title: String {
         switch self {
-        case .easy: return "Fácil"
-        case .medium: return "Medio"
-        case .hard: return "Difícil"
-        case .expert: return "Experto"
+        case .easy: return L("level_easy")
+        case .medium: return L("level_medium")
+        case .hard: return L("level_hard")
+        case .expert: return L("level_expert")
         }
     }
     
@@ -172,26 +172,24 @@ enum ThreeInOneVariant: String, CaseIterable {
     case pattern = "pattern"
 
     var displayName: String {
-        let isSpanish = UserDefaults.standard.string(forKey: "AppLanguage") == "es"
         switch self {
         case .classic:
-            return isSpanish ? "Clásico" : "Classic"
+            return L("variant_classic")
         case .timed:
-            return isSpanish ? "Cronometrado" : "Timed"
+            return L("variant_timed")
         case .pattern:
-            return isSpanish ? "Patrón" : "Pattern"
+            return L("variant_pattern")
         }
     }
 
     var description: String {
-        let isSpanish = UserDefaults.standard.string(forKey: "AppLanguage") == "es"
         switch self {
         case .classic:
-            return isSpanish ? "Tic-Tac-Toe tradicional de 3x3" : "Traditional 3x3 Tic-Tac-Toe"
+            return L("variant_classic_desc")
         case .timed:
-            return isSpanish ? "30 segundos por movimiento" : "30 seconds per move"
+            return L("variant_timed_desc")
         case .pattern:
-            return isSpanish ? "Gana creando patrones específicos" : "Win by creating specific patterns"
+            return L("variant_pattern_desc")
         }
     }
     

@@ -2,26 +2,13 @@ import SwiftUI
 
 // MARK: - ThreeInOne Localization Helpers
 func localizedThreeInOneString(for key: String) -> String {
-    let isSpanish = UserDefaults.standard.string(forKey: "AppLanguage") == "es"
-    let strings: [String: String] = [
-        "three_in_one_puzzle": isSpanish ? "Rompecabezas Tres en Uno" : "Three-in-One Puzzle",
-        "choose_variant": isSpanish ? "Elige una variante" : "Choose a variant",
-        "back": isSpanish ? "Volver" : "Back",
-        "player_turn": isSpanish ? "Turno de Jugador" : "Player's turn",
-        "player_1": isSpanish ? "Jugador 1" : "Player 1",
-        "player_2": isSpanish ? "Jugador 2" : "Player 2",
-        "player_1_won": isSpanish ? "🎉 ¡Jugador 1 ganó!" : "🎉 Player 1 won!",
-        "player_2_won": isSpanish ? "🎊 ¡Jugador 2 ganó!" : "🎊 Player 2 won!",
-        "draw": isSpanish ? "🤝 ¡Empate!" : "🤝 Draw!",
-        "time_remaining": isSpanish ? "Tiempo restante" : "Time remaining",
-        "new_game": isSpanish ? "Nueva Partida" : "New Game"
-    ]
-    return strings[key] ?? key
+    L(key)
 }
 
 struct ThreeInOneView: View {
     @ObservedObject var gameLogic: InfinityGameLogic
     let onBack: () -> Void
+    @ObservedObject private var localization = LocalizationManager.shared
     
     @State private var showingVariantSelector = true
     @State private var showingPlayerCountPicker = false

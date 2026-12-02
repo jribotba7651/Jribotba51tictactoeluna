@@ -30,6 +30,8 @@
 		C0115E000000000000000002 /* ConsentManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0115E000000000000000001 /* ConsentManager.swift */; };
 		C0115E000000000000000012 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = C0115E000000000000000011 /* GoogleUserMessagingPlatform */; };
 		C0115E000000000000000022 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C0115E000000000000000021 /* PrivacyInfo.xcprivacy */; };
+		C0115E000000000000000032 /* LocalizationManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0115E000000000000000031 /* LocalizationManager.swift */; };
+		C0115E000000000000000034 /* DiagnosticsManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0115E000000000000000033 /* DiagnosticsManager.swift */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -55,6 +57,8 @@
 		936187BF2B654D4BBF8BC49B /* MemoryMatchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryMatchView.swift; sourceTree = "<group>"; };
 		C0115E000000000000000001 /* ConsentManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsentManager.swift; sourceTree = "<group>"; };
 		C0115E000000000000000021 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
+		C0115E000000000000000031 /* LocalizationManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = LocalizationManager.swift; sourceTree = "<group>"; };
+		C0115E000000000000000033 /* DiagnosticsManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = DiagnosticsManager.swift; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -92,6 +96,8 @@
 				3D0E1A2A2B5F1A1000000001 /* Jibaro_Tic_Tac_ToeApp.swift */,
 				3D0E1A2C2B5F1A1000000001 /* ContentView.swift */,
 				C0115E000000000000000001 /* ConsentManager.swift */,
+				C0115E000000000000000031 /* LocalizationManager.swift */,
+				C0115E000000000000000033 /* DiagnosticsManager.swift */,
 				3D0E1A382B5F1A3000000001 /* MenuView.swift */,
 				936187BF2B654D4BBF8BC49B /* MemoryMatchView.swift */,
 				3D0E1A3A2B5F1A3500000001 /* GameView.swift */,
@@ -204,6 +210,8 @@
 			files = (
 				3D0E1A2D2B5F1A1000000001 /* ContentView.swift in Sources */,
 				C0115E000000000000000002 /* ConsentManager.swift in Sources */,
+				C0115E000000000000000032 /* LocalizationManager.swift in Sources */,
+				C0115E000000000000000034 /* DiagnosticsManager.swift in Sources */,
 				3D0E1A432B5F1A4A00000001 /* Models.swift in Sources */,
 				3D0E1A3F2B5F1A4000000001 /* GameLogic.swift in Sources */,
 				2F6CD2FB2EEF9DFF0044BC80 /* ThreeInOneView.swift in Sources */,

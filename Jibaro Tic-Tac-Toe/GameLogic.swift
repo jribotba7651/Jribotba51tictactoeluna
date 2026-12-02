@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import Combine
 
 // MARK: - Gestor principal de la lógica del juego
 class GameLogic: ObservableObject {
@@ -16,9 +17,15 @@ class GameLogic: ObservableObject {
     private var gameSessionID = 0
 
     private let dataManager = DataManager.shared
+    private var languageCancellable: AnyCancellable?
 
     init() {
         updateGameMessage()
+        // Re-generar el mensaje actual cuando cambia el idioma en Configuración
+        languageCancellable = LocalizationManager.shared.$currentLanguage
+            .dropFirst()
+            .receive(on: DispatchQueue.main)
+            .sink { [weak self] _ in self?.updateGameMessage() }
         // Reset del contador para debugging/testing - remove en producción
         #if DEBUG
         // Comentar esta línea si quieres mantener el contador actual
@@ -275,49 +282,49 @@ class GameLogic: ObservableObject {
             case .lunaMode:
                 switch winner {
                 case .player1:
-                    gameMessage = "¡\(dataManager.getPlayerName(for: .player1)) ganó! ✨🎉"
+                    gameMessage = LF("msg_player_won", dataManager.getPlayerName(for: .player1))
                 case .player2:
-                    gameMessage = "¡\(dataManager.getPlayerName(for: .player2)) ganó! ⭐🎊"
+                    gameMessage = LF("msg_player2_won", dataManager.getPlayerName(for: .player2))
                 case .none:
-                    gameMessage = "¡Empate! Buen juego 🏆"
+                    gameMessage = L("msg_draw_good_game")
                 }
             case .unbeatableMode:
                 switch winner {
                 case .player1:
-                    gameMessage = "¡Felicidades! ¡Ganaste! 🎉"
+                    gameMessage = L("msg_you_won")
                 case .player2:
-                    gameMessage = "😆🤣🤪 ¡La IA gana! Sigue intentando..."
+                    gameMessage = L("msg_ai_won")
                 case .none:
-                    gameMessage = "¡Es un empate! Bien jugado 🤝"
+                    gameMessage = L("msg_draw_well_played")
                 }
             case .infinityLevel:
                 switch winner {
                 case .player1:
-                    gameMessage = "¡\(dataManager.getPlayerName(for: .player1)) ganó infinitamente! ∞🎉"
+                    gameMessage = LF("msg_player_won_infinite", dataManager.getPlayerName(for: .player1))
                 case .player2:
-                    gameMessage = "¡\(dataManager.getPlayerName(for: .player2)) ganó infinitamente! ∞⭐"
+                    gameMessage = LF("msg_player2_won_infinite", dataManager.getPlayerName(for: .player2))
                 case .none:
-                    gameMessage = "¡Empate infinito! ∞🏆"
+                    gameMessage = L("msg_draw_infinite")
                 }
             case .memoryMatch:
-                gameMessage = "¡Memory Match completado! 🧠🎉"
+                gameMessage = L("msg_memory_completed")
             }
         } else {
             switch gameMode {
             case .lunaMode:
                 let playerName = dataManager.getPlayerName(for: currentPlayer)
-                gameMessage = "Turno de \(playerName) - ¡Buena suerte! 😊"
+                gameMessage = LF("msg_turn_of", playerName)
             case .unbeatableMode:
                 if currentPlayer == .player1 {
-                    gameMessage = "Your turn - Good luck! 🍀"
+                    gameMessage = L("msg_your_turn")
                 } else {
-                    gameMessage = "AI is thinking... 🤖"
+                    gameMessage = L("msg_ai_thinking")
                 }
             case .infinityLevel:
                 let playerName = dataManager.getPlayerName(for: currentPlayer)
-                gameMessage = "Turno infinito de \(playerName) ∞"
+                gameMessage = LF("msg_infinite_turn_of", playerName)
             case .memoryMatch:
-                gameMessage = "¡Encuentra las parejas! 🧠✨"
+                gameMessage = L("msg_find_pairs")
             }
         }
     }

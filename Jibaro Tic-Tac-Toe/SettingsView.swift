@@ -1,44 +1,10 @@
 import SwiftUI
 import Foundation
 
-// MARK: - Temporary Inline Definitions (to fix compilation)
-class LocalizationManagerTemp: ObservableObject {
-    static let shared = LocalizationManagerTemp()
-    @Published var currentLanguage = "en"
-
-    func localizedString(for key: String) -> String {
-        let isSpanish = UserDefaults.standard.string(forKey: "AppLanguage") == "es"
-        let strings: [String: String] = [
-            "settings": isSpanish ? "Configuración" : "Settings",
-            "done": isSpanish ? "Listo" : "Done",
-            "player_1": isSpanish ? "Jugador 1" : "Player 1",
-            "player_2": isSpanish ? "Jugador 2" : "Player 2",
-            "language": isSpanish ? "Idioma:" : "Language:",
-            "reset_scores": isSpanish ? "Reiniciar Puntuaciones" : "Reset Scores"
-        ]
-        return strings[key] ?? key
-    }
-}
-
-class DiagnosticsManagerTemp: ObservableObject {
-    static let shared = DiagnosticsManagerTemp()
-    @Published var logs: [String] = []
-    @Published var adMobStatus = "OK"
-    @Published var iapStatus = "OK"
-
-    func log(_ message: String, type: String = "info") {
-        print("[\(type)] \(message)")
-    }
-
-    func clearLogs() {
-        logs.removeAll()
-    }
-}
-
 struct SettingsView: View {
     @ObservedObject var gameLogic: GameLogic
     @StateObject private var dataManager = DataManager.shared
-    @ObservedObject private var localization = LocalizationManagerTemp.shared
+    @ObservedObject private var localization = LocalizationManager.shared
 
     var body: some View {
         NavigationView {
@@ -53,7 +19,7 @@ struct SettingsView: View {
 
                         // Configuración del Jugador 1
                         PlayerConfigurationSection(
-                            title: "Jugador 1",
+                            title: L("player_1"),
                             playerConfig: $dataManager.player1Config,
                             borderColor: .pink,
                             titleColor: .playerTitlePink
@@ -61,7 +27,7 @@ struct SettingsView: View {
 
                         // Configuración del Jugador 2
                         PlayerConfigurationSection(
-                            title: "Jugador 2",
+                            title: L("player_2"),
                             playerConfig: $dataManager.player2Config,
                             borderColor: .blue,
                             titleColor: .playerTitleBlue
@@ -88,7 +54,7 @@ struct SettingsView: View {
             }
         }
         .navigationBarHidden(true)
-        .navigationTitle("Configuración")
+        .navigationTitle(L("settings"))
         .overlay(
             // Header personalizado
             VStack {
@@ -101,7 +67,7 @@ struct SettingsView: View {
                             Image(systemName: "chevron.left")
                                 .font(.title2)
                                 .fontWeight(.semibold)
-                            Text("Menú")
+                            Text(L("menu"))
                                 .font(.headline)
                         }
                         .foregroundColor(.white)
@@ -117,7 +83,7 @@ struct SettingsView: View {
                     Spacer()
 
                     // Título
-                    Text("Configuración")
+                    Text(L("settings"))
                         .font(.system(size: 20))
                         .fontWeight(.bold)
                         .foregroundColor(.white)
@@ -128,7 +94,7 @@ struct SettingsView: View {
                     Button(action: {
                         gameLogic.backToMenu()
                     }) {
-                        Text("Listo")
+                        Text(L("done"))
                             .font(.headline)
                             .foregroundColor(.white)
                             .padding(.horizontal, 15)
@@ -153,6 +119,7 @@ struct SettingsView: View {
 struct PlayerConfigurationSection: View {
     let title: String
     @Binding var playerConfig: PlayerConfig
+    @ObservedObject private var localization = LocalizationManager.shared
     let borderColor: Color
     let titleColor: Color
 
@@ -168,11 +135,11 @@ struct PlayerConfigurationSection: View {
             VStack(spacing: 20) {
                 // Campo de nombre
                 VStack(alignment: .leading, spacing: 8) {
-                    Text("Nombre:")
+                    Text(L("name"))
                         .font(.headline)
                         .foregroundColor(.black)
 
-                    TextField("Nombre del jugador", text: $playerConfig.name)
+                    TextField(L("player_name_placeholder"), text: $playerConfig.name)
                         .font(.title3)
                         .foregroundColor(.black)
                         .padding()
@@ -188,7 +155,7 @@ struct PlayerConfigurationSection: View {
 
                 // Selector de emoji
                 VStack(alignment: .leading, spacing: 15) {
-                    Text("Emoji:")
+                    Text(L("emoji"))
                         .font(.headline)
                         .foregroundColor(.black)
 
@@ -248,11 +215,12 @@ struct EmojiSelectionGrid: View {
 // MARK: - Game Configuration Section
 struct GameConfigurationSection: View {
     @StateObject private var dataManager = DataManager.shared
+    @ObservedObject private var localization = LocalizationManager.shared
 
     var body: some View {
         VStack(alignment: .leading, spacing: 20) {
             // Título de la sección
-            Text("Configuración del Juego")
+            Text(L("game_configuration"))
                 .font(.system(size: 20))
                 .fontWeight(.bold)
                 .foregroundColor(.white)
@@ -261,7 +229,7 @@ struct GameConfigurationSection: View {
             VStack(spacing: 20) {
                 // Toggle de sonido
                 HStack {
-                    Text("Sonidos del juego:")
+                    Text(L("game_sounds"))
                         .font(.headline)
                         .foregroundColor(.black)
 
@@ -286,7 +254,7 @@ struct GameConfigurationSection: View {
                         Image(systemName: "arrow.clockwise")
                             .font(.title3)
 
-                        Text("Reiniciar Puntuaciones")
+                        Text(L("reset_scores"))
                             .font(.headline)
                             .fontWeight(.semibold)
                     }
@@ -321,13 +289,14 @@ struct GameConfigurationSection: View {
 // MARK: - Purchase Section
 struct PurchaseSection: View {
     @ObservedObject private var purchaseManager = PurchaseManager.shared
+    @ObservedObject private var localization = LocalizationManager.shared
     @State private var showingAlert = false
     @State private var alertTitle = ""
     @State private var alertMessage = ""
 
     var body: some View {
         VStack(spacing: 20) {
-            Text("Compras")
+            Text(L("purchases"))
                 .font(.title2)
                 .fontWeight(.bold)
                 .foregroundColor(.white)
@@ -340,18 +309,18 @@ struct PurchaseSection: View {
                         Image(systemName: "checkmark.circle.fill")
                             .foregroundColor(.green)
                             .font(.title2)
-                        Text("Anuncios Removidos")
+                        Text(L("ads_removed"))
                             .font(.headline)
                             .fontWeight(.semibold)
                         Spacer()
                     }
 
-                    Text("¡Gracias por tu compra! Disfruta del juego sin anuncios.")
+                    Text(L("thanks_purchase"))
                         .font(.subheadline)
                         .foregroundColor(.secondary)
                         .multilineTextAlignment(.center)
 
-                    Button("Restaurar Compras") {
+                    Button(L("restore_purchases")) {
                         purchaseManager.restorePurchases()
                     }
                     .font(.subheadline)
@@ -363,10 +332,10 @@ struct PurchaseSection: View {
                 VStack(spacing: 15) {
                     HStack {
                         VStack(alignment: .leading, spacing: 5) {
-                            Text("Remover Anuncios")
+                            Text(L("remove_ads"))
                                 .font(.headline)
                                 .fontWeight(.semibold)
-                            Text("Disfruta del juego sin interrupciones")
+                            Text(L("no_interruptions"))
                                 .font(.subheadline)
                                 .foregroundColor(.secondary)
                         }
@@ -386,7 +355,7 @@ struct PurchaseSection: View {
                     }
 
                     HStack(spacing: 15) {
-                        Button("Comprar") {
+                        Button(L("buy")) {
                             purchaseManager.purchaseRemoveAds()
                         }
                         .font(.headline)
@@ -403,7 +372,7 @@ struct PurchaseSection: View {
                         .cornerRadius(10)
                         .disabled(purchaseManager.isLoading)
 
-                        Button("Restaurar") {
+                        Button(L("restore")) {
                             purchaseManager.restorePurchases()
                         }
                         .font(.subheadline)
@@ -419,7 +388,7 @@ struct PurchaseSection: View {
                         HStack {
                             ProgressView()
                                 .scaleEffect(0.8)
-                            Text("Procesando...")
+                            Text(L("processing"))
                                 .font(.caption)
                                 .foregroundColor(.secondary)
                         }
@@ -435,18 +404,18 @@ struct PurchaseSection: View {
         .roundedBorder(color: Color.purple.opacity(0.3))
         .cardShadow()
         .alert(alertTitle, isPresented: $showingAlert) {
-            Button("OK") { }
+            Button(L("ok")) { }
         } message: {
             Text(alertMessage)
         }
         .onReceive(NotificationCenter.default.publisher(for: .init("PurchaseCompleted"))) { _ in
-            alertTitle = "¡Compra Exitosa!"
-            alertMessage = "Los anuncios han sido removidos. ¡Gracias por tu compra!"
+            alertTitle = L("purchase_success")
+            alertMessage = L("ads_removed_message")
             showingAlert = true
         }
         .onReceive(NotificationCenter.default.publisher(for: .init("PurchaseFailed"))) { notification in
-            alertTitle = "Error en la Compra"
-            alertMessage = notification.object as? String ?? "Hubo un problema con la compra. Inténtalo de nuevo."
+            alertTitle = L("purchase_error")
+            alertMessage = notification.object as? String ?? L("purchase_error_message")
             showingAlert = true
         }
     }
@@ -455,6 +424,7 @@ struct PurchaseSection: View {
 // MARK: - Privacy Options Section
 struct PrivacyOptionsSection: View {
     @ObservedObject private var consent = ConsentManager.shared
+    @ObservedObject private var localization = LocalizationManager.shared
 
     var body: some View {
         if consent.isPrivacyOptionsRequired {
@@ -464,7 +434,7 @@ struct PrivacyOptionsSection: View {
                 HStack {
                     Image(systemName: "hand.raised.fill")
                         .font(.title3)
-                    Text("Privacy options")
+                    Text(L("privacy_options"))
                         .font(.headline)
                         .fontWeight(.semibold)
                 }
@@ -484,34 +454,27 @@ struct PrivacyOptionsSection: View {
 
 // MARK: - Language Selector View
 struct LanguageSelectorView: View {
-    @StateObject private var localization = LocalizationManagerTemp.shared
+    @ObservedObject private var localization = LocalizationManager.shared
 
     var body: some View {
         HStack {
-            Text(localization.localizedString(for: "language"))
+            Text(L("language"))
                 .font(.headline)
                 .foregroundColor(.black)
 
             Spacer()
 
-            Spacer()
-
-            HStack {
-                Text("🇪🇸 Español")
-                    .foregroundColor(.black)
-                Spacer()
-                Image(systemName: "checkmark")
-                    .foregroundColor(.blue)
+            Picker(L("language"), selection: $localization.currentLanguage) {
+                ForEach(LocalizationManager.selectableLanguages, id: \.self) { language in
+                    Text("\(language.flag) \(language.displayName)")
+                        .tag(language)
                 }
-                .padding(.horizontal, 12)
-                .padding(.vertical, 8)
-                .background(
-                    RoundedRectangle(cornerRadius: 8)
-                        .fill(Color.gray.opacity(0.1))
-                )
             }
+            .pickerStyle(.segmented)
+            .frame(maxWidth: 220)
         }
     }
+}
 
 // MARK: - Preview
 #Preview {
@@ -521,7 +484,7 @@ struct LanguageSelectorView: View {
 #if DEBUG
 // MARK: - Diagnostics Section
 struct DiagnosticsSection: View {
-    @StateObject private var diagnostics = DiagnosticsManagerTemp.shared
+    @ObservedObject private var diagnostics = DiagnosticsManager.shared
     @State private var isExpanded = false
 
     var body: some View {

@@ -11,6 +11,7 @@ struct GameView: View {
     @ObservedObject var gameLogic: GameLogic
     @StateObject private var dataManager = DataManager.shared
     @ObservedObject private var interstitialAdManager = AdManager.shared
+    @ObservedObject private var localization = LocalizationManager.shared
     @State private var showMagicalEffect = false
     @State private var showConfetti = false
 
@@ -36,7 +37,7 @@ struct GameView: View {
 
                         // Mensaje cuando Luna gana
                         if gameLogic.gameMode == .lunaMode && gameLogic.isGameOver && gameLogic.winner == .player1 {
-                            Text("¡Luna ganó! ✨🎉")
+                            Text(LF("msg_player_won", dataManager.getPlayerName(for: .player1)))
                                 .font(.system(size: 22, weight: .bold))
                                 .foregroundColor(.white)
                                 .padding()
@@ -48,10 +49,6 @@ struct GameView: View {
 
                         // Mensaje del juego
                         gameMessageSection
-                        
-                        Text("--- EDITANDO GAMEVIEW.SWIFT ---")
-                            .foregroundColor(.yellow)
-                            .font(.caption)
 
                         // Tablero de juego
                         gameBoard(for: geometry)
@@ -122,7 +119,7 @@ struct GameView: View {
                     Image(systemName: "chevron.left")
                         .font(.title2)
                         .fontWeight(.bold)
-                    Text("Menú")
+                    Text(L("menu"))
                         .font(.headline)
                         .fontWeight(.semibold)
                 }
@@ -166,13 +163,13 @@ struct GameView: View {
     private var gameModeTitle: String {
         switch gameLogic.gameMode {
         case .lunaMode:
-            return "🌙 Modo Luna"
+            return L("mode_luna_title")
         case .unbeatableMode:
-            return "🤖 Modo Invencible"
+            return L("mode_unbeatable_title")
         case .infinityLevel:
-            return "∞ Infinity Level"
+            return L("mode_infinity_title")
         case .memoryMatch:
-            return "🧠 Memoria Boricua"
+            return L("mode_memory_title")
         }
     }
 
@@ -379,13 +376,13 @@ struct GameView: View {
     private var newGameButtonText: String {
         switch gameLogic.gameMode {
         case .lunaMode:
-            return "Nueva Partida"
+            return L("new_game")
         case .unbeatableMode:
-            return "Nueva Partida"
+            return L("new_game")
         case .infinityLevel:
-            return "Nueva Partida ∞"
+            return L("new_game_infinity")
         case .memoryMatch:
-            return "Nueva Memoria"
+            return L("new_memory")
         }
     }
 

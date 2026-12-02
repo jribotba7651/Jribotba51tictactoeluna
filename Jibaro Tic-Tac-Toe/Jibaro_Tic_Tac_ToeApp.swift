@@ -56,7 +56,7 @@ class PurchaseManager: NSObject, ObservableObject {
         guard let product = products.first(where: { $0.productIdentifier == removeAdsProductID }) else {
             print("❌ Product not found: \(removeAdsProductID)")
             print("Purchase failed: Product not found")
-            let errorMsg = "Los productos no están cargados. Por favor, intenta de nuevo en un momento."
+            let errorMsg = L("iap_products_not_loaded")
             DispatchQueue.main.async {
                 self.errorMessage = errorMsg
                 NotificationCenter.default.post(name: .init("PurchaseFailed"), object: errorMsg)
@@ -68,7 +68,7 @@ class PurchaseManager: NSObject, ObservableObject {
 
         guard SKPaymentQueue.canMakePayments() else {
             print("❌ Cannot make payments")
-            let errorMsg = "No se pueden realizar pagos. Verifica la configuración de tu dispositivo."
+            let errorMsg = L("iap_cannot_pay")
             DispatchQueue.main.async {
                 self.errorMessage = errorMsg
                 NotificationCenter.default.post(name: .init("PurchaseFailed"), object: errorMsg)
@@ -96,7 +96,7 @@ class PurchaseManager: NSObject, ObservableObject {
             if self.isLoading && !self.hasRemovedAds {
                 // Si después de 2 segundos aún está cargando y no se restauró nada, probablemente no hay compras
                 self.isLoading = false
-                let errorMsg = "No se encontraron compras para restaurar."
+                let errorMsg = L("iap_nothing_to_restore")
                 self.errorMessage = errorMsg
                 NotificationCenter.default.post(name: .init("PurchaseFailed"), object: errorMsg)
             }
@@ -118,7 +118,7 @@ extension PurchaseManager: SKProductsRequestDelegate {
 
             if response.invalidProductIdentifiers.count > 0 {
                 print("⚠️ Invalid product identifiers: \(response.invalidProductIdentifiers)")
-                let errorMsg = "Algunos productos no son válidos. Por favor, contacta al soporte."
+                let errorMsg = L("purchase_error_message")
                 self.errorMessage = errorMsg
                 print("Invalid Product IDs: \(response.invalidProductIdentifiers)")
             }
@@ -128,7 +128,7 @@ extension PurchaseManager: SKProductsRequestDelegate {
     func request(_ request: SKRequest, didFailWithError error: Error) {
         DispatchQueue.main.async {
             print("❌ Failed to load products: \(error.localizedDescription)")
-            let errorMsg = "Error al cargar productos: \(error.localizedDescription)"
+            let errorMsg = LF("iap_load_failed", error.localizedDescription)
             self.errorMessage = errorMsg
             print("Failed to load products: \(error.localizedDescription)")
             NotificationCenter.default.post(name: .init("PurchaseFailed"), object: errorMsg)
@@ -190,7 +190,7 @@ extension PurchaseManager: SKPaymentTransactionObserver {
             print("❌ Restore purchases failed: \(error.localizedDescription)")
             print("Restore failed: \(error.localizedDescription)")
             self.isLoading = false
-            let errorMsg = "Error al restaurar compras: \(error.localizedDescription)"
+            let errorMsg = LF("iap_restore_failed", error.localizedDescription)
             self.errorMessage = errorMsg
             NotificationCenter.default.post(name: .init("PurchaseFailed"), object: errorMsg)
         }

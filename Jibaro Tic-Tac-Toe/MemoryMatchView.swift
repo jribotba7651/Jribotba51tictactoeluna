@@ -24,9 +24,9 @@ enum MemoryGameLevel: Int, CaseIterable {
 
     var displayName: String {
         switch self {
-        case .easy: return "Fácil"
-        case .medium: return "Medio"
-        case .hard: return "Difícil"
+        case .easy: return L("level_easy")
+        case .medium: return L("level_medium")
+        case .hard: return L("level_hard")
         }
     }
 
@@ -288,6 +288,7 @@ class MemoryMatchGameLogic: ObservableObject {
 // MARK: - Memory Match View
 struct MemoryMatchView: View {
     @StateObject private var gameLogic = MemoryMatchGameLogic()
+    @ObservedObject private var localization = LocalizationManager.shared
     let onBack: () -> Void
 
     // Grid dinámico basado en el nivel actual
@@ -501,7 +502,7 @@ struct MemoryMatchView: View {
                 HStack(spacing: 4) {
                     Image(systemName: "level.fill")
                         .font(.system(size: 16))
-                    Text("Nivel: \(gameLogic.currentLevel.displayName)")
+                    Text(LF("level_format", gameLogic.currentLevel.displayName))
                         .font(.system(size: 12, weight: .semibold, design: .rounded))
                 }
                 .foregroundColor(.white)
@@ -595,27 +596,7 @@ struct MemoryMatchView: View {
     }
 
     private func localizedString(_ key: String) -> String {
-        let isSpanish = UserDefaults.standard.string(forKey: "AppLanguage") == "es"
-        let translations: [String: String] = [
-            "memory_boricua": isSpanish ? "Memoria Boricua" : "Boricua Memory",
-            "find_pairs": isSpanish ? "¡Encuentra las parejas!" : "Find the pairs!",
-            "score": isSpanish ? "Puntos" : "Score",
-            "moves": isSpanish ? "Movidas" : "Moves",
-            "time": isSpanish ? "Tiempo" : "Time",
-            "back": isSpanish ? "Volver" : "Back",
-            "new_game": isSpanish ? "Nueva Partida" : "New Game",
-            "congratulations": isSpanish ? "¡Felicidades!" : "Congratulations!",
-            "all_pairs_found": isSpanish ? "¡Encontraste todas las parejas!" : "You found all the pairs!",
-            "final_score": isSpanish ? "Puntuación final" : "Final Score",
-            "total_moves": isSpanish ? "Total de movidas" : "Total Moves",
-            "total_time": isSpanish ? "Tiempo total" : "Total Time",
-            "play_again": isSpanish ? "Jugar de nuevo" : "Play Again",
-            "back_to_menu": isSpanish ? "Volver al menú" : "Back to Menu",
-            "choose_card_design": isSpanish ? "Elige tu diseño de carta" : "Choose your card design",
-            "bandera_design": isSpanish ? "Bandera Boricua" : "Boricua Flag",
-            "tainos_design": isSpanish ? "Diseños Taínos" : "Taíno Designs"
-        ]
-        return translations[key] ?? key
+        L(key)
     }
 
     // MARK: - Level Selection View
@@ -628,7 +609,7 @@ struct MemoryMatchView: View {
                     .scaleEffect(1.2)
 
                 VStack(spacing: 8) {
-                    Text("Memoria Boricua")
+                    Text(L("memory_boricua"))
                         .font(.system(size: 32, weight: .black, design: .rounded))
                         .foregroundStyle(
                             LinearGradient(
@@ -639,7 +620,7 @@ struct MemoryMatchView: View {
                         )
                         .shadow(color: .teal, radius: 3)
 
-                    Text("¡Elige tu nivel de dificultad!")
+                    Text(L("choose_difficulty"))
                         .font(.system(size: 18, weight: .medium, design: .rounded))
                         .foregroundColor(.green)
                         .padding(.horizontal, 20)
@@ -666,7 +647,7 @@ struct MemoryMatchView: View {
                 HStack {
                     Image(systemName: "arrow.left.circle.fill")
                         .font(.title2)
-                    Text("Volver al Menú")
+                    Text(L("back_to_menu"))
                         .font(.system(size: 18, weight: .semibold, design: .rounded))
                 }
                 .foregroundColor(.white)
@@ -732,7 +713,7 @@ struct MemoryMatchView: View {
                 HStack {
                     Image(systemName: "arrow.left.circle.fill")
                         .font(.title2)
-                    Text("Volver a Niveles")
+                    Text(L("back_to_levels"))
                         .font(.system(size: 16, weight: .semibold, design: .rounded))
                 }
                 .foregroundColor(.white)
@@ -759,6 +740,7 @@ struct CardDesignButton: View {
     let title: String
     let isSelected: Bool
     let onSelect: () -> Void
+    @ObservedObject private var localization = LocalizationManager.shared
     @State private var isPressed = false
 
     var body: some View {
@@ -1007,6 +989,7 @@ struct LevelSelectionCard: View {
     let level: MemoryGameLevel
     let onSelect: () -> Void
     @State private var isPressed = false
+    @ObservedObject private var localization = LocalizationManager.shared
 
     var body: some View {
         Button(action: onSelect) {
@@ -1030,7 +1013,7 @@ struct LevelSelectionCard: View {
                         Text("\(level.rawValue)")
                             .font(.system(size: 24, weight: .black, design: .rounded))
                             .foregroundColor(.white)
-                        Text("cartas")
+                        Text(L("cards"))
                             .font(.system(size: 16, weight: .semibold, design: .rounded))
                             .foregroundColor(.white.opacity(0.9))
                     }
@@ -1045,7 +1028,7 @@ struct LevelSelectionCard: View {
                                 .fill(Color.white.opacity(0.2))
                         )
 
-                    Text("\(level.pairCount) pares")
+                    Text(LF("pairs_format", level.pairCount))
                         .font(.system(size: 12, weight: .medium, design: .rounded))
                         .foregroundColor(.white.opacity(0.7))
                 }

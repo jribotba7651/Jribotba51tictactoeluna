@@ -248,6 +248,7 @@ class BannerAdCoordinator: NSObject, BannerViewDelegate {
 
 struct MenuView: View {
     @StateObject private var gameLogic = GameLogic()
+    @ObservedObject private var localization = LocalizationManager.shared
     @ObservedObject private var adManager = AdManager.shared
 
     var body: some View {
@@ -369,7 +370,7 @@ struct MenuView: View {
                 }
 
                 // Subtítulo divertido para niños
-                Text("¡Juega y Diviértete!")
+                Text(L("menu_subtitle"))
                     .font(.system(size: 18, weight: .medium, design: .rounded))
                     .foregroundColor(.yellow)
                     .padding(.horizontal, 20)
@@ -444,6 +445,7 @@ struct GameModeCard: View {
     let mode: GameMode
     let action: () -> Void
     @State private var isPressed = false
+    @ObservedObject private var localization = LocalizationManager.shared
 
     var body: some View {
         Button(action: mode == .infinityLevel ? {} : action) {

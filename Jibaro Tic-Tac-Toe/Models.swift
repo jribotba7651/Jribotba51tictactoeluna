@@ -9,22 +9,20 @@ enum GameMode: CaseIterable {
     case infinityLevel
 
     var title: String {
-        let isSpanish = UserDefaults.standard.string(forKey: "AppLanguage") == "es"
         switch self {
-        case .lunaMode: return isSpanish ? "🌙 Modo Luna" : "🌙 Luna Mode"
-        case .unbeatableMode: return isSpanish ? "🤖 Modo Invencible" : "🤖 Unbeatable Mode"
-        case .infinityLevel: return "Infinity Level"
-        case .memoryMatch: return isSpanish ? "🧠 Memoria Boricua" : "🧠 Boricua Memory"
+        case .lunaMode: return L("mode_luna_title")
+        case .unbeatableMode: return L("mode_unbeatable_title")
+        case .infinityLevel: return L("mode_infinity_title")
+        case .memoryMatch: return L("mode_memory_title")
         }
     }
 
     var subtitle: String {
-        let isSpanish = UserDefaults.standard.string(forKey: "AppLanguage") == "es"
         switch self {
-        case .lunaMode: return isSpanish ? "Tú y Luna vs la diversión" : "You and Luna vs fun"
-        case .unbeatableMode: return isSpanish ? "Desafía a la IA imposible" : "Challenge the unbeatable AI"
-        case .infinityLevel: return "Modo infinito con Papá ⭐"
-        case .memoryMatch: return isSpanish ? "Encuentra las parejas boricuas" : "Find the boricua pairs"
+        case .lunaMode: return L("mode_luna_subtitle")
+        case .unbeatableMode: return L("mode_unbeatable_subtitle")
+        case .infinityLevel: return L("mode_infinity_subtitle")
+        case .memoryMatch: return L("mode_memory_subtitle")
         }
     }
 
@@ -38,17 +36,14 @@ enum GameMode: CaseIterable {
     }
 
     var features: [String] {
-        let isSpanish = UserDefaults.standard.string(forKey: "AppLanguage") == "es"
+        let prefix: String
         switch self {
-        case .lunaMode:
-            return isSpanish ? ["Luna 🌙 vs Papá ⭐", "Efectos mágicos ✨", "Mensajes en español 💕"] : ["Luna 🌙 vs Papa ⭐", "Magical effects ✨", "Family fun 💕"]
-        case .unbeatableMode:
-            return isSpanish ? ["IA imbatible", "Algoritmo Minimax", "¡Atrévete a intentarlo!"] : ["Unbeatable AI", "Minimax Algorithm", "Dare to try!"]
-        case .infinityLevel:
-            return ["Modo infinito", "Papá ⭐ especial", "Próximamente..."]
-        case .memoryMatch:
-            return isSpanish ? ["Símbolos boricuas 🇵🇷", "12 cartas coloridas 🌈", "Memoria y diversión 🎉"] : ["Boricua symbols 🇵🇷", "12 colorful cards 🌈", "Memory and fun 🎉"]
+        case .lunaMode: prefix = "mode_luna_f"
+        case .unbeatableMode: prefix = "mode_unbeatable_f"
+        case .infinityLevel: prefix = "mode_infinity_f"
+        case .memoryMatch: prefix = "mode_memory_f"
         }
+        return (1...3).map { L("\(prefix)\($0)") }
     }
 
     var gradientColors: [Color] {
