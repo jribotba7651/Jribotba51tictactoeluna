@@ -10,6 +10,10 @@ class GameLogic: ObservableObject {
     @Published var winner: Player = .none
     @Published var isGameOver = false
     @Published var gameMessage = ""
+    @Published private(set) var isAIThinking = false
+
+    /// Incremented on every reset so a pending AI move from a previous game is discarded.
+    private var gameSessionID = 0
 
     private let dataManager = DataManager.shared
 
@@ -32,6 +36,8 @@ class GameLogic: ObservableObject {
     }
 
     func resetGame() {
+        gameSessionID += 1
+        isAIThinking = false
         board.reset()
         currentPlayer = .player1
         winner = .none
@@ -51,6 +57,9 @@ class GameLogic: ObservableObject {
     // MARK: - Lógica de movimientos
     func makeMove(row: Int, col: Int) {
         guard !isGameOver && board.isEmpty(row: row, col: col) else { return }
+        // Ignorar toques humanos mientras es el turno de la IA o la IA está pensando
+        guard !isAIThinking else { return }
+        guard !(gameMode == .unbeatableMode && currentPlayer == .player2) else { return }
 
         // Realizar movimiento del jugador actual
         if board.makeMove(row: row, col: col, player: currentPlayer) {
@@ -81,8 +90,13 @@ class GameLogic: ObservableObject {
 
     // MARK: - Inteligencia Artificial (Minimax)
     private func makeAIMove() {
+        isAIThinking = true
+        updateGameMessage()
+        let session = gameSessionID
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
-            guard let self = self, !self.isGameOver else { return }
+            guard let self = self, session == self.gameSessionID else { return }
+            defer { self.isAIThinking = false }
+            guard !self.isGameOver else { return }
 
             let move = self.getBestMove()
             if let move = move {

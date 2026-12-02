@@ -29,6 +29,10 @@ class InfinityGameLogic: ObservableObject {
     @Published var memoryFlashMessage = ""
     
     private var timerCancellable: AnyCancellable?
+
+    // AI turn guard for Infinite Tic-Tac-Toe
+    @Published private(set) var infiniteIsAIThinking = false
+    private var infiniteSessionID = 0
     
     // MARK: - Navigation
     
@@ -46,6 +50,8 @@ class InfinityGameLogic: ObservableObject {
     }
     
     func backToModeSelector() {
+        infiniteSessionID += 1
+        infiniteIsAIThinking = false
         showingModeSelector = true
         currentSubMode = nil
         
@@ -56,6 +62,8 @@ class InfinityGameLogic: ObservableObject {
     // MARK: - INFINITE TIC-TAC-TOE Logic
     
     func resetInfiniteTicTacToe() {
+        infiniteSessionID += 1
+        infiniteIsAIThinking = false
         infiniteBoard.reset()
         infiniteCurrentPlayer = .player1
         infiniteIsGameOver = false
@@ -65,6 +73,9 @@ class InfinityGameLogic: ObservableObject {
     func makeInfiniteMove(at position: GridPosition) {
         guard !infiniteIsGameOver else { return }
         guard infiniteBoard.isEmpty(at: position) else { return }
+        // Ignorar toques humanos mientras es el turno de la IA o la IA está pensando
+        guard !infiniteIsAIThinking else { return }
+        guard !(infiniteGameMode == .vsAI && infiniteCurrentPlayer == .player2) else { return }
         
         // Hacer movimiento
         if infiniteBoard.makeMove(at: position, player: infiniteCurrentPlayer) {
@@ -86,8 +97,12 @@ class InfinityGameLogic: ObservableObject {
     }
     
     private func makeInfiniteAIMove() {
+        infiniteIsAIThinking = true
+        let session = infiniteSessionID
         DispatchQueue.main.asyncAfter(deadline: .now() + 0.6) { [weak self] in
-            guard let self = self, !self.infiniteIsGameOver else { return }
+            guard let self = self, session == self.infiniteSessionID else { return }
+            defer { self.infiniteIsAIThinking = false }
+            guard !self.infiniteIsGameOver else { return }
             
             let move = self.getBestInfiniteMove()
             if let move = move {
