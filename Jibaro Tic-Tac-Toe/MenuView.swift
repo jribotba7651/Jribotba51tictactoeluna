@@ -423,7 +423,8 @@ struct MenuView: View {
     // MARK: - Game Modes Section
     private var gameModesSection: some View {
         VStack(spacing: 20) {
-            ForEach(GameMode.allCases, id: \.self) { mode in
+            // El modo Infinity (bloqueado, "PRÓXIMAMENTE") no se muestra en esta versión
+            ForEach(GameMode.allCases.filter { $0 != .infinityLevel }, id: \.self) { mode in
                 GameModeCard(mode: mode) {
                     if mode == .memoryMatch {
                         gameLogic.gameMode = .memoryMatch

@@ -76,8 +76,10 @@ struct SettingsView: View {
                         // Opciones de privacidad (UMP), solo cuando se requieren
                         PrivacyOptionsSection()
 
+                        #if DEBUG
                         // Diagnóstico (Solo visible para depuración)
                         DiagnosticsSection()
+                        #endif
 
                         Spacer(minLength: 30)
                     }
@@ -516,6 +518,7 @@ struct LanguageSelectorView: View {
     SettingsView(gameLogic: GameLogic())
 }
 
+#if DEBUG
 // MARK: - Diagnostics Section
 struct DiagnosticsSection: View {
     @StateObject private var diagnostics = DiagnosticsManagerTemp.shared
@@ -536,6 +539,7 @@ struct DiagnosticsSection: View {
         .cornerRadius(15)
     }
 }
+#endif
 
 struct StatusCard: View {
     let title: String
