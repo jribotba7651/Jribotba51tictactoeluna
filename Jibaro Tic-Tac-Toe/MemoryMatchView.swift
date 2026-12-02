@@ -66,6 +66,8 @@ class MemoryMatchGameLogic: ObservableObject {
     @Published var selectedCardBack: String = "card_back_bandera"
 
     private var gameTimer: Timer?
+    /// Incremented whenever a game starts or is abandoned; delayed work from an older session is ignored.
+    private var gameSessionID = 0
     private let impactFeedback = UIImpactFeedbackGenerator(style: .medium)
     private let notificationFeedback = UINotificationFeedbackGenerator()
 
@@ -100,6 +102,8 @@ class MemoryMatchGameLogic: ObservableObject {
     }
 
     func setupGame() {
+        gameSessionID += 1
+        flippedCards.removeAll()
         createCards()
         shuffleCards()
         startTimer()
@@ -141,9 +145,9 @@ class MemoryMatchGameLogic: ObservableObject {
 
     private func startTimer() {
         gameTimer?.invalidate()
-        gameTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { _ in
+        gameTimer = Timer.scheduledTimer(withTimeInterval: 1.0, repeats: true) { [weak self] _ in
             DispatchQueue.main.async {
-                self.timeElapsed += 1
+                self?.timeElapsed += 1
             }
         }
     }
@@ -158,7 +162,7 @@ class MemoryMatchGameLogic: ObservableObject {
 
         impactFeedback.impactOccurred()
 
-        if let index = cards.firstIndex(of: card) {
+        if let index = cards.firstIndex(where: { $0.id == card.id }) {
             cards[index].isFlipped = true
             cards[index].isAnimating = true
             flippedCards.append(cards[index])
@@ -176,16 +180,21 @@ class MemoryMatchGameLogic: ObservableObject {
     }
 
     private func checkForMatch() {
-        let card1 = flippedCards[0]
-        let card2 = flippedCards[1]
+        guard flippedCards.count == 2 else { return }
+        let ids = [flippedCards[0].id, flippedCards[1].id]
+        let isPair = flippedCards[0].pairId == flippedCards[1].pairId
+        let session = gameSessionID
 
-        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) {
-            if card1.pairId == card2.pairId {
+        DispatchQueue.main.asyncAfter(deadline: .now() + 1.0) { [weak self] in
+            // Si el jugador salió o empezó otra partida, ignorar este resultado
+            guard let self = self, session == self.gameSessionID else { return }
+
+            if isPair {
                 // ¡Es una pareja!
-                self.handleMatch()
+                self.handleMatch(cardIDs: ids, session: session)
             } else {
                 // No es pareja
-                self.handleMismatch()
+                self.handleMismatch(cardIDs: ids)
             }
 
             self.flippedCards.removeAll()
@@ -193,40 +202,42 @@ class MemoryMatchGameLogic: ObservableObject {
         }
     }
 
-    private func handleMatch() {
+    private func handleMatch(cardIDs: [UUID], session: Int) {
         notificationFeedback.notificationOccurred(.success)
 
-        for flippedCard in flippedCards {
-            if let index = cards.firstIndex(of: flippedCard) {
-                cards[index].isMatched = true
+        for id in cardIDs {
+            guard let index = cards.firstIndex(where: { $0.id == id }) else { continue }
+            cards[index].isMatched = true
 
-                // Animación de éxito
-                withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) {
-                    cards[index].isAnimating = true
-                }
+            // Animación de éxito
+            withAnimation(.spring(response: 0.6, dampingFraction: 0.8)) {
+                cards[index].isAnimating = true
+            }
 
-                DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) {
-                    self.cards[index].isAnimating = false
-                }
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.3) { [weak self] in
+                guard let self = self, session == self.gameSessionID,
+                      let index = self.cards.firstIndex(where: { $0.id == id }) else { return }
+                self.cards[index].isAnimating = false
             }
         }
 
         score += 10 // Puntos por pareja encontrada
     }
 
-    private func handleMismatch() {
+    private func handleMismatch(cardIDs: [UUID]) {
         notificationFeedback.notificationOccurred(.error)
 
-        for flippedCard in flippedCards {
-            if let index = cards.firstIndex(of: flippedCard) {
-                withAnimation(.easeInOut(duration: 0.3)) {
-                    cards[index].isFlipped = false
-                }
+        for id in cardIDs {
+            guard let index = cards.firstIndex(where: { $0.id == id }) else { continue }
+            withAnimation(.easeInOut(duration: 0.3)) {
+                cards[index].isFlipped = false
             }
         }
     }
 
     private func checkGameCompletion() {
+        // Un tablero vacío (p. ej. al volver a niveles) nunca cuenta como victoria
+        guard !cards.isEmpty, !gameCompleted else { return }
         if cards.allSatisfy({ $0.isMatched }) {
             gameCompleted = true
             showingCelebration = true
@@ -237,8 +248,8 @@ class MemoryMatchGameLogic: ObservableObject {
             score += timeBonus
 
             // Confetti celebration
-            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) {
-                self.notificationFeedback.notificationOccurred(.success)
+            DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
+                self?.notificationFeedback.notificationOccurred(.success)
             }
         }
     }
@@ -248,7 +259,16 @@ class MemoryMatchGameLogic: ObservableObject {
         setupGame()
     }
 
+    /// Called when the view goes away: stop the timer and drop any pending delayed work.
+    func stopGame() {
+        gameSessionID += 1
+        stopTimer()
+        flippedCards.removeAll()
+    }
+
     func backToLevelSelection() {
+        gameSessionID += 1
+        flippedCards.removeAll()
         stopTimer()
         showingLevelSelection = true
         showingCardDesignSelection = false
@@ -267,7 +287,7 @@ class MemoryMatchGameLogic: ObservableObject {
 
 // MARK: - Memory Match View
 struct MemoryMatchView: View {
-    @ObservedObject var gameLogic = MemoryMatchGameLogic()
+    @StateObject private var gameLogic = MemoryMatchGameLogic()
     let onBack: () -> Void
 
     // Grid dinámico basado en el nivel actual
@@ -316,7 +336,8 @@ struct MemoryMatchView: View {
             }
         }
         .onDisappear {
-            // Limpiar cuando salga de la vista
+            // Limpiar cuando salga de la vista: detener el timer y cancelar trabajo pendiente
+            gameLogic.stopGame()
         }
     }
 
