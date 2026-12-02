@@ -21,7 +21,10 @@ class PurchaseManager: NSObject, ObservableObject {
         return "com.jibaroenlaluna.tictactoe.removeads"
         #endif
     }()
-    private var products: [SKProduct] = []
+    // @Published so the Settings Purchases card re-renders when StoreKit products arrive
+    @Published private var products: [SKProduct] = []
+    // StoreKit requires a strong reference to the request until it completes
+    private var productsRequest: SKProductsRequest?
 
     override init() {
         super.init()
@@ -48,6 +51,7 @@ class PurchaseManager: NSObject, ObservableObject {
     func requestProducts() {
         let request = SKProductsRequest(productIdentifiers: Set([removeAdsProductID]))
         request.delegate = self
+        productsRequest = request
         request.start()
         print("Requesting products: \(removeAdsProductID)")
     }
