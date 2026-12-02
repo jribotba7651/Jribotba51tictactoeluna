@@ -29,6 +29,7 @@
 		D2A9C3D0E7284C0F93318E1C /* MemoryMatchView.swift in Sources */ = {isa = PBXBuildFile; fileRef = 936187BF2B654D4BBF8BC49B /* MemoryMatchView.swift */; };
 		C0115E000000000000000002 /* ConsentManager.swift in Sources */ = {isa = PBXBuildFile; fileRef = C0115E000000000000000001 /* ConsentManager.swift */; };
 		C0115E000000000000000012 /* GoogleUserMessagingPlatform in Frameworks */ = {isa = PBXBuildFile; productRef = C0115E000000000000000011 /* GoogleUserMessagingPlatform */; };
+		C0115E000000000000000022 /* PrivacyInfo.xcprivacy in Resources */ = {isa = PBXBuildFile; fileRef = C0115E000000000000000021 /* PrivacyInfo.xcprivacy */; };
 /* End PBXBuildFile section */
 
 /* Begin PBXFileReference section */
@@ -53,6 +54,7 @@
 		3D0E1A442B5F1A5000000001 /* Extensions.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = Extensions.swift; sourceTree = "<group>"; };
 		936187BF2B654D4BBF8BC49B /* MemoryMatchView.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = MemoryMatchView.swift; sourceTree = "<group>"; };
 		C0115E000000000000000001 /* ConsentManager.swift */ = {isa = PBXFileReference; lastKnownFileType = sourcecode.swift; path = ConsentManager.swift; sourceTree = "<group>"; };
+		C0115E000000000000000021 /* PrivacyInfo.xcprivacy */ = {isa = PBXFileReference; lastKnownFileType = text.xml; path = PrivacyInfo.xcprivacy; sourceTree = "<group>"; };
 /* End PBXFileReference section */
 
 /* Begin PBXFrameworksBuildPhase section */
@@ -106,6 +108,7 @@
 				3D0E1A422B5F1A4A00000001 /* Models.swift */,
 				3D0E1A442B5F1A5000000001 /* Extensions.swift */,
 				3D0E1A2E2B5F1A1200000001 /* Assets.xcassets */,
+				C0115E000000000000000021 /* PrivacyInfo.xcprivacy */,
 				3D0E1A302B5F1A1200000001 /* Preview Content */,
 			);
 			path = "Jibaro Tic-Tac-Toe";
@@ -188,6 +191,7 @@
 				3D0E1A322B5F1A1200000001 /* Preview Assets.xcassets in Resources */,
 				2F6CD2F52EEF9C8F0044BC80 /* FIXES_APLICADOS.md in Resources */,
 				3D0E1A2F2B5F1A1200000001 /* Assets.xcassets in Resources */,
+				C0115E000000000000000022 /* PrivacyInfo.xcprivacy in Resources */,
 			);
 			runOnlyForDeploymentPostprocessing = 0;
 		};
