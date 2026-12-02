@@ -164,6 +164,7 @@
 				TargetAttributes = {
 					3D0E1A262B5F1A1000000001 = {
 						CreatedOnToolsVersion = 15.3;
+						DevelopmentTeam = 696M9GC74E;
 					};
 				};
 			};
@@ -363,6 +364,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = 696M9GC74E;
 				DEVELOPMENT_ASSET_PATHS = "\"Jibaro Tic-Tac-Toe/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
@@ -392,6 +394,7 @@
 				ASSETCATALOG_COMPILER_GLOBAL_ACCENT_COLOR_NAME = AccentColor;
 				CODE_SIGN_STYLE = Automatic;
 				CURRENT_PROJECT_VERSION = 3;
+				DEVELOPMENT_TEAM = 696M9GC74E;
 				DEVELOPMENT_ASSET_PATHS = "\"Jibaro Tic-Tac-Toe/Preview Content\"";
 				ENABLE_PREVIEWS = YES;
 				GENERATE_INFOPLIST_FILE = NO;
