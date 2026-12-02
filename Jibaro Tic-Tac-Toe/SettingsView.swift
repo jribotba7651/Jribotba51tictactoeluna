@@ -73,6 +73,9 @@ struct SettingsView: View {
                         // Compras In-App
                         PurchaseSection()
 
+                        // Opciones de privacidad (UMP), solo cuando se requieren
+                        PrivacyOptionsSection()
+
                         // Diagnóstico (Solo visible para depuración)
                         DiagnosticsSection()
 
@@ -443,6 +446,36 @@ struct PurchaseSection: View {
             alertTitle = "Error en la Compra"
             alertMessage = notification.object as? String ?? "Hubo un problema con la compra. Inténtalo de nuevo."
             showingAlert = true
+        }
+    }
+}
+
+// MARK: - Privacy Options Section
+struct PrivacyOptionsSection: View {
+    @ObservedObject private var consent = ConsentManager.shared
+
+    var body: some View {
+        if consent.isPrivacyOptionsRequired {
+            Button(action: {
+                consent.presentPrivacyOptions()
+            }) {
+                HStack {
+                    Image(systemName: "hand.raised.fill")
+                        .font(.title3)
+                    Text("Privacy options")
+                        .font(.headline)
+                        .fontWeight(.semibold)
+                }
+                .foregroundColor(.black)
+                .frame(maxWidth: .infinity)
+                .padding(.vertical, 15)
+                .background(
+                    RoundedRectangle(cornerRadius: 15)
+                        .fill(Color.white.opacity(0.8))
+                )
+            }
+            .buttonAnimation()
+            .cardShadow()
         }
     }
 }

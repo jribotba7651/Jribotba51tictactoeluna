@@ -36,10 +36,14 @@ class AdManager: NSObject, ObservableObject, FullScreenContentDelegate {
 
     override init() {
         super.init()
-        loadInterstitialAd()
+        // Ads are loaded only after consent; ConsentManager calls loadInterstitialAd() once the SDK has started.
     }
 
     func loadInterstitialAd() {
+        guard ConsentManager.shared.isMobileAdsStarted else {
+            print("⏳ InterstitialAd: waiting for consent / SDK start")
+            return
+        }
         if PurchaseManager.shared.hasRemovedAds {
             print("🚫 InterstitialAd: Ads removed, not loading")
             return
@@ -397,7 +401,7 @@ struct MenuView: View {
                         }
 
                     // Banner ad on top
-                    BannerAdView(adUnitID: AdManager.bannerAdUnitID)
+                    ConsentGatedBannerAdView(adUnitID: AdManager.bannerAdUnitID)
                         .frame(height: 60)
                         .id("menu-banner") // ID único para forzar recreación si es necesario
                 }

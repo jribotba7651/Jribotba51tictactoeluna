@@ -217,13 +217,8 @@ class AppDelegate: NSObject, UIApplicationDelegate {
     func application(_ application: UIApplication,
                      didFinishLaunchingWithOptions launchOptions: [UIApplication.LaunchOptionsKey : Any]? = nil) -> Bool {
 
-        // Inicializar Google Mobile Ads SDK
-        MobileAds.shared.start { status in
-            print("🎯 Google Mobile Ads SDK initialized successfully")
-            print("🎯 AdMob adapters status: \(status)")
-            print("AdMob SDK Initialized")
-        }
-        
+        // Google Mobile Ads SDK is started by ConsentManager after the UMP consent flow.
+
         // En producción (App Store), los anuncios de test se deshabilitan automáticamente
         // Los anuncios de "test mode" solo aparecen en desarrollo
         // Cuando la app esté en el App Store, AdMob automáticamente mostrará anuncios reales

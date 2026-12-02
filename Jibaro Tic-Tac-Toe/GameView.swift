@@ -197,7 +197,7 @@ struct GameView: View {
                         }
 
                     // Banner ad on top (cuando cargue, cubrirá el placeholder)
-                    BannerAdView(adUnitID: AdManager.bannerAdUnitID)
+                    ConsentGatedBannerAdView(adUnitID: AdManager.bannerAdUnitID)
                         .frame(height: 60)
                         .id("banner-\(gameLogic.gameMode)") // Forzar recreación cuando cambia el modo
                 }
