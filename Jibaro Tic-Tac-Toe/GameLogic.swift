@@ -239,7 +239,7 @@ class GameLogic: ObservableObject {
         isGameOver = true
 
         // Actualizar puntuaciones
-        dataManager.addWin(for: winner)
+        dataManager.addWin(for: winner, mode: gameMode)
 
         // Incrementar contador de juegos y mostrar anuncio interstitial si es necesario
         incrementGameCountAndShowAdIfNeeded()
@@ -349,14 +349,16 @@ class GameLogic: ObservableObject {
         }
     }
 
+    /// Wins/draws for the mode currently being played (each mode keeps its own score).
     func getPlayerWins(for player: Player) -> Int {
+        let scores = dataManager.scores(for: gameMode)
         switch player {
         case .player1:
-            return dataManager.gameScores.player1Wins
+            return scores.player1Wins
         case .player2:
-            return dataManager.gameScores.player2Wins
+            return scores.player2Wins
         case .none:
-            return dataManager.gameScores.draws
+            return scores.draws
         }
     }
 }

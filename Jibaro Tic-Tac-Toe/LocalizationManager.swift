@@ -197,6 +197,7 @@ enum LocalizedStrings {
         "all_pairs_found": ("You found all the pairs!", "¡Encontraste todas las parejas!"),
         "final_score": ("Final Score", "Puntuación final"),
         "total_moves": ("Total Moves", "Total de movidas"),
+        "best_score": ("Best Score", "Mejor puntuación"),
         "total_time": ("Total Time", "Tiempo total"),
         "play_again": ("Play Again", "Jugar de nuevo"),
         "choose_card_design": ("Choose your card design", "Elige tu diseño de carta"),

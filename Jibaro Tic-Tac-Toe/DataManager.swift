@@ -11,9 +11,12 @@ class DataManager: ObservableObject {
         static let player1Emoji = "player1Emoji"
         static let player2Name = "player2Name"
         static let player2Emoji = "player2Emoji"
+        // Legacy (pre-1.3) single shared score; migrated into GameMode.lunaMode
         static let player1Wins = "player1Wins"
         static let player2Wins = "player2Wins"
         static let draws = "draws"
+        static let scoresMigrated = "scoresPerModeMigrated"
+        static func scores(for mode: GameMode) -> String { "scores.\(mode.storageKey)" }
         static let soundEnabled = "soundEnabled"
         static let gamesPlayedCount = "gamesPlayedCount"
     }
@@ -31,12 +34,8 @@ class DataManager: ObservableObject {
         }
     }
 
-    // MARK: - Puntuaciones del juego
-    @Published var gameScores: GameScores {
-        didSet {
-            saveScores()
-        }
-    }
+    // MARK: - Puntuaciones del juego (una por modo)
+    @Published private(set) var scoresByMode: [GameMode: GameScores] = [:]
 
     // MARK: - Configuraciones adicionales
     @Published var soundEnabled: Bool {
@@ -63,17 +62,15 @@ class DataManager: ObservableObject {
         let player2Emoji = UserDefaults.standard.string(forKey: Keys.player2Emoji) ?? PlayerConfig.defaultPlayer2.emoji
         self.player2Config = PlayerConfig(name: player2Name, emoji: player2Emoji)
 
-        // Cargar puntuaciones
-        let player1Wins = UserDefaults.standard.integer(forKey: Keys.player1Wins)
-        let player2Wins = UserDefaults.standard.integer(forKey: Keys.player2Wins)
-        let draws = UserDefaults.standard.integer(forKey: Keys.draws)
-        self.gameScores = GameScores(player1Wins: player1Wins, player2Wins: player2Wins, draws: draws)
-
         // Cargar configuración adicional
         self.soundEnabled = UserDefaults.standard.bool(forKey: Keys.soundEnabled)
         
         // Cargar contador de juegos
         self.gamesPlayedCount = UserDefaults.standard.integer(forKey: Keys.gamesPlayedCount)
+
+        // Cargar puntuaciones por modo (migrando la puntuación compartida anterior)
+        migrateLegacyScoresIfNeeded()
+        loadScores()
     }
 
     // MARK: - Métodos de guardado
@@ -90,19 +87,69 @@ class DataManager: ObservableObject {
         }
     }
 
-    private func saveScores() {
-        UserDefaults.standard.set(gameScores.player1Wins, forKey: Keys.player1Wins)
-        UserDefaults.standard.set(gameScores.player2Wins, forKey: Keys.player2Wins)
-        UserDefaults.standard.set(gameScores.draws, forKey: Keys.draws)
+    /// Before 1.3 all modes shared one score stored under player1Wins/player2Wins/draws.
+    /// Move it into the default mode (Luna, 2 players) once, then drop the legacy keys.
+    private func migrateLegacyScoresIfNeeded() {
+        let defaults = UserDefaults.standard
+        guard !defaults.bool(forKey: Keys.scoresMigrated) else { return }
+
+        let legacy = GameScores(
+            player1Wins: defaults.integer(forKey: Keys.player1Wins),
+            player2Wins: defaults.integer(forKey: Keys.player2Wins),
+            draws: defaults.integer(forKey: Keys.draws)
+        )
+        if legacy != GameScores(), defaults.data(forKey: Keys.scores(for: .lunaMode)) == nil {
+            save(legacy, for: .lunaMode)
+        }
+        defaults.removeObject(forKey: Keys.player1Wins)
+        defaults.removeObject(forKey: Keys.player2Wins)
+        defaults.removeObject(forKey: Keys.draws)
+        defaults.set(true, forKey: Keys.scoresMigrated)
+    }
+
+    private func loadScores() {
+        var loaded: [GameMode: GameScores] = [:]
+        for mode in GameMode.allCases {
+            if let data = UserDefaults.standard.data(forKey: Keys.scores(for: mode)),
+               let scores = try? JSONDecoder().decode(GameScores.self, from: data) {
+                loaded[mode] = scores
+            }
+        }
+        scoresByMode = loaded
+    }
+
+    private func save(_ scores: GameScores, for mode: GameMode) {
+        if let data = try? JSONEncoder().encode(scores) {
+            UserDefaults.standard.set(data, forKey: Keys.scores(for: mode))
+        }
     }
 
     // MARK: - Métodos públicos
-    func resetAllScores() {
-        gameScores.reset()
+    func scores(for mode: GameMode) -> GameScores {
+        scoresByMode[mode] ?? GameScores()
     }
 
-    func addWin(for player: Player) {
-        gameScores.addWin(for: player)
+    func resetAllScores() {
+        for mode in GameMode.allCases {
+            UserDefaults.standard.removeObject(forKey: Keys.scores(for: mode))
+        }
+        scoresByMode = [:]
+    }
+
+    func addWin(for player: Player, mode: GameMode) {
+        var scores = scores(for: mode)
+        scores.addWin(for: player)
+        scoresByMode[mode] = scores
+        save(scores, for: mode)
+    }
+
+    /// Records a finished single-player game (Memory Match): counts the completion and keeps the best score.
+    func recordCompletedGame(score: Int, mode: GameMode) {
+        var scores = scores(for: mode)
+        scores.addWin(for: .player1)
+        scores.bestScore = max(scores.bestScore, score)
+        scoresByMode[mode] = scores
+        save(scores, for: mode)
     }
 
     func getPlayerConfig(for player: Player) -> PlayerConfig {

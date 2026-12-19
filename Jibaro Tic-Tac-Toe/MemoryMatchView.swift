@@ -246,6 +246,7 @@ class MemoryMatchGameLogic: ObservableObject {
             // Bonus por completar rápido
             let timeBonus = max(0, 300 - Int(timeElapsed)) // Bonus si completa en menos de 5 minutos
             score += timeBonus
+            DataManager.shared.recordCompletedGame(score: score, mode: .memoryMatch)
 
             // Confetti celebration
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
@@ -564,6 +565,7 @@ struct MemoryMatchView: View {
                     StatRow(label: localizedString("final_score"), value: "\(gameLogic.score) ⭐")
                     StatRow(label: localizedString("total_moves"), value: "\(gameLogic.moves) 🎯")
                     StatRow(label: localizedString("total_time"), value: formatTime(gameLogic.timeElapsed) + " ⏱️")
+                    StatRow(label: localizedString("best_score"), value: "\(DataManager.shared.scores(for: .memoryMatch).bestScore) 🏆")
                 }
                 .padding()
                 .background(

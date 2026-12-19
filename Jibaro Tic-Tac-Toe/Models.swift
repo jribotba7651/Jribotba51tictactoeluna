@@ -46,6 +46,16 @@ enum GameMode: CaseIterable {
         return (1...3).map { L("\(prefix)\($0)") }
     }
 
+    /// Stable key used to persist this mode's scores. Do not change once shipped.
+    var storageKey: String {
+        switch self {
+        case .lunaMode: return "lunaMode"
+        case .unbeatableMode: return "unbeatableMode"
+        case .memoryMatch: return "memoryMatch"
+        case .infinityLevel: return "infinityLevel"
+        }
+    }
+
     var gradientColors: [Color] {
         switch self {
         case .lunaMode:
@@ -105,15 +115,15 @@ struct PlayerConfig {
 }
 
 // MARK: - Modelo de puntuaciones
-struct GameScores {
+struct GameScores: Codable, Equatable {
     var player1Wins: Int = 0
     var player2Wins: Int = 0
     var draws: Int = 0
+    /// Highest single-game score (used by Memory Match).
+    var bestScore: Int = 0
 
     mutating func reset() {
-        player1Wins = 0
-        player2Wins = 0
-        draws = 0
+        self = GameScores()
     }
 
     mutating func addWin(for player: Player) {
