@@ -916,7 +916,7 @@ struct StatCard: View {
                 .foregroundColor(color)
             Text(title)
                 .font(.system(size: 10, weight: .medium, design: .rounded))
-                .foregroundColor(.secondary)
+                .foregroundColor(.black.opacity(0.6)) // fixed: card is always light
         }
         .padding(.vertical, 6)
         .padding(.horizontal, 8)

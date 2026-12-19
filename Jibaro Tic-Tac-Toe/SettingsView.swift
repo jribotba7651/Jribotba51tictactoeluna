@@ -51,6 +51,9 @@ struct SettingsView: View {
                     }
                     .padding(.horizontal, 20)
                 }
+                // Settings cards are always light, so system text, text fields and the
+                // segmented picker must render in light style even when the device is in dark mode.
+                .environment(\.colorScheme, .light)
             }
         }
         .navigationBarHidden(true)

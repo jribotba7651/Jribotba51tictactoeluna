@@ -350,7 +350,7 @@ struct SecondaryButtonStyle: ButtonStyle {
     func makeBody(configuration: Configuration) -> some View {
         configuration.label
             .font(.system(size: 16, weight: .medium, design: .rounded))
-            .foregroundColor(.primary)
+            .foregroundColor(.black) // background is always light
             .padding(.horizontal, 20)
             .padding(.vertical, 12)
             .background(
