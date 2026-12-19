@@ -161,6 +161,7 @@ class MemoryMatchGameLogic: ObservableObject {
         guard !card.isMatched && !card.isFlipped && flippedCards.count < 2 else { return }
 
         impactFeedback.impactOccurred()
+        SoundManager.play(.move)
 
         if let index = cards.firstIndex(where: { $0.id == card.id }) {
             cards[index].isFlipped = true
@@ -204,6 +205,7 @@ class MemoryMatchGameLogic: ObservableObject {
 
     private func handleMatch(cardIDs: [UUID], session: Int) {
         notificationFeedback.notificationOccurred(.success)
+        SoundManager.play(.match)
 
         for id in cardIDs {
             guard let index = cards.firstIndex(where: { $0.id == id }) else { continue }
@@ -226,6 +228,7 @@ class MemoryMatchGameLogic: ObservableObject {
 
     private func handleMismatch(cardIDs: [UUID]) {
         notificationFeedback.notificationOccurred(.error)
+        SoundManager.play(.mismatch)
 
         for id in cardIDs {
             guard let index = cards.firstIndex(where: { $0.id == id }) else { continue }
@@ -251,6 +254,7 @@ class MemoryMatchGameLogic: ObservableObject {
             // Confetti celebration
             DispatchQueue.main.asyncAfter(deadline: .now() + 0.5) { [weak self] in
                 self?.notificationFeedback.notificationOccurred(.success)
+                SoundManager.play(.win)
             }
         }
     }

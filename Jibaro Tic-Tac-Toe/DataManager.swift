@@ -1,5 +1,6 @@
 import Foundation
 import SwiftUI
+import AudioToolbox
 
 // MARK: - Gestor de datos persistentes
 class DataManager: ObservableObject {
@@ -62,8 +63,8 @@ class DataManager: ObservableObject {
         let player2Emoji = UserDefaults.standard.string(forKey: Keys.player2Emoji) ?? PlayerConfig.defaultPlayer2.emoji
         self.player2Config = PlayerConfig(name: player2Name, emoji: player2Emoji)
 
-        // Cargar configuración adicional
-        self.soundEnabled = UserDefaults.standard.bool(forKey: Keys.soundEnabled)
+        // Cargar configuración adicional (sonido activado por defecto si nunca se ha cambiado)
+        self.soundEnabled = UserDefaults.standard.object(forKey: Keys.soundEnabled) as? Bool ?? true
         
         // Cargar contador de juegos
         self.gamesPlayedCount = UserDefaults.standard.integer(forKey: Keys.gamesPlayedCount)
@@ -205,5 +206,29 @@ class DataManager: ObservableObject {
         case .none:
             return ""
         }
+    }
+}
+
+// MARK: - Sound effects
+/// Every game sound goes through here so the Settings "Game sounds" switch mutes all of them.
+/// Uses short built-in iOS system sounds (no bundled audio); they also respect the ring/silent switch.
+enum SoundEffect {
+    case move, match, mismatch, win, draw
+
+    fileprivate var systemSoundID: SystemSoundID {
+        switch self {
+        case .move: return 1104      // keyboard "tock"
+        case .match: return 1057     // "tink"
+        case .mismatch: return 1053
+        case .win: return 1025
+        case .draw: return 1105
+        }
+    }
+}
+
+enum SoundManager {
+    static func play(_ effect: SoundEffect) {
+        guard DataManager.shared.soundEnabled else { return }
+        AudioServicesPlaySystemSound(effect.systemSoundID)
     }
 }

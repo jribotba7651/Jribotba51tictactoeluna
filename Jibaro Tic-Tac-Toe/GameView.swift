@@ -88,6 +88,7 @@ struct GameView: View {
             }
             
             triggerWinHaptic()
+            SoundManager.play(gameLogic.winner == .none ? .draw : .win)
 
             // El contador de juegos y anuncios intersticiales se maneja en GameLogic.swift
             print("🎮 Game finished in GameView - GameLogic handles ad logic")
@@ -523,6 +524,7 @@ struct GameGridCell: View {
     var body: some View {
         Button(action: {
             triggerHaptic()
+            SoundManager.play(.move)
             triggerBounceEffect()
             action()
         }) {

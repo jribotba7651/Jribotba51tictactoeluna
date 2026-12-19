@@ -108,6 +108,7 @@ class GameLogic: ObservableObject {
             let move = self.getBestMove()
             if let move = move {
                 let _ = self.board.makeMove(row: move.0, col: move.1, player: .player2)
+                SoundManager.play(.move)
 
                 // Verificar ganador después del movimiento de la IA
                 if let winner = self.checkForWinner() {
